@@ -1,0 +1,52 @@
+/* Full pages that slide over the stage: today's card, ticket book. */
+.page {
+  position: absolute; inset: 0; z-index: 10; padding: calc(62px + var(--shift)) 18px 44px; overflow-y: auto; background: var(--paper);
+  visibility: hidden; transform: translateY(100%); transition: transform .34s cubic-bezier(.5, .02, .75, .5), visibility 0s .34s;
+}
+.page.on { visibility: visible; transform: none; transition: transform .6s var(--spring); }
+.page h2 { margin: 14px 0 18px; font-size: 43px; line-height: 50px; font-weight: 700; letter-spacing: -2.2px; }
+
+.postcard { display: block; width: 306px; aspect-ratio: 3 / 4; margin: 0 auto; border-radius: 30px; background: #fff; box-shadow: 0 0 0 .5px rgba(20, 40, 90, .06), 0 8px 26px rgba(20, 40, 90, .08); }
+.note { margin: 16px 0 14px; text-align: center; font-size: 16px; font-weight: 500; letter-spacing: -.3px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair label { position: relative; cursor: pointer; }
+.pair input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pair label:focus-within { outline: 3px solid #2f6fe0; outline-offset: 3px; }
+.hint { margin-top: 14px; text-align: center; font-size: 13.500px; line-height: 1.5; color: var(--muted); text-wrap: balance; }
+
+/* ---- Ticket book: which tickets, in what order ---- */
+.book-head { display: flex; align-items: baseline; justify-content: space-between; }
+.book-head p { font-size: 17px; font-weight: 500; letter-spacing: -.3px; color: var(--muted); }
+.book-head b { margin-right: 3px; font-size: 43px; font-weight: 600; letter-spacing: -1.6px; color: var(--ink); }
+.seg.book-status { grid-template-columns: repeat(3, 1fr); }
+.seg.book-status button { font-size: 15.500px; white-space: nowrap; }
+.book-status small { margin-left: 4px; font-size: 13.500px; font-weight: 500; }
+.book-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 16px; }
+.pick { position: relative; }
+.pick select {
+  width: 100%; height: 48px; padding: 0 38px 0 18px; border: 0; border-radius: 24px; background: #fff; color: var(--ink);
+  font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.3px; box-shadow: 0 0 0 1px rgba(20, 40, 90, .08); cursor: pointer; appearance: none; -webkit-appearance: none;
+}
+.pick select:focus-visible { outline: 3px solid #2f6fe0; outline-offset: 2px; }
+.pick::after { content: ""; position: absolute; right: 19px; top: 18px; width: 8px; height: 8px; border: solid var(--ink); border-width: 0 2.4px 2.4px 0; border-radius: 1px; transform: rotate(45deg); pointer-events: none; }
+
+/* The passes' shadows reach past the page's sides, so the list is as wide as the page and cuts them there. */
+.tickets { display: grid; justify-content: center; gap: 14px; margin: -16px -18px 0; padding: 16px 18px 30px; overflow: hidden; }
+.pass-card { position: relative; display: block; width: 366px; height: 226px; border-radius: 22px; }
+button.pass-card { transition: transform .35s var(--spring); }
+button.pass-card:active { transform: scale(.975); }
+.pass-card canvas, .pass canvas { position: absolute; inset: -24px auto auto -24px; width: 414px; height: 274px; }
+.book-empty { padding: 44px 0 30px; text-align: center; font-size: 17px; font-weight: 500; letter-spacing: -.3px; }
+.book-empty .pill { margin: 18px auto 0; }
+
+/* ---- Winning a ticket: the shadow turns to colour, then the stamp lands ---- */
+.pass .waiting { animation: leave .2s 1.75s both; }
+.pass .won { animation: colour .7s 1.05s cubic-bezier(.5, 0, .3, 1) both; }
+.pass canvas.mark { inset: 3px auto auto 196px; width: 100px; height: 80px; transform-origin: 40px 40px; animation: stamp .34s 1.95s cubic-bezier(.5, 0, .9, .5) both; }
+.pass .shaken { position: absolute; inset: 0; animation: thud .3s 2.28s; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes colour { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes stamp { from { opacity: 0; transform: scale(2.7) rotate(14deg); } 40% { opacity: 1; } }
+@keyframes thud { 30% { transform: translateY(5px) rotate(.8deg); } 65% { transform: translateY(-2px); } }
+
+.reset { display: block; min-height: 48px; margin: 16px auto 0; padding: 0 16px; font-size: 15px; font-weight: 500; color: var(--muted); }

@@ -1,0 +1,92 @@
+:root {
+  --ink: #0b1734;
+  --muted: #6c7282;
+  --paper: #fafafa;
+  --spring: cubic-bezier(.2, 1.15, .4, 1);
+  --pop: cubic-bezier(.3, 1.5, .5, 1);
+  --shift: 0px;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, .028 2.4%, .11 5.2%, .43 12.5%, .74 19.6%, .93 26%, 1.018 31%, 1.057 36.5%, 1.062 41%, 1.035 50%, 1.008 60%, .997 70%, 1);
+    --pop: linear(0, .05 3%, .42 11%, .86 20%, 1.1 28%, 1.16 34%, 1.13 41%, 1.02 53%, .975 63%, .985 74%, 1);
+  }
+}
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--paper); overscroll-behavior: none; }
+
+body {
+  position: fixed;
+  inset: 0;
+  font-family: "Avenir Next", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  word-break: keep-all;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #2f6fe0; outline-offset: 3px; }
+
+.device { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+.stage {
+  position: relative;
+  width: var(--w, 402px);
+  height: var(--h, 874px);
+  overflow: hidden; overflow: clip; /* clip: moving the focus must not scroll what waits below the edge into view */
+  background: var(--paper);
+}
+
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#coco { z-index: 1; }
+#water { z-index: 2; }
+.screen { position: absolute; inset: 0; pointer-events: none; }
+.screen:not([inert]) button, .screen:not([inert]) label { pointer-events: auto; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Phone chrome only exists in the desktop preview. */
+.chrome, .home-bar { display: none; }
+
+.framed body { background: #f4f4f4; }
+.framed .device {
+  padding: 9px;
+  border-radius: 67px;
+  background: #08080a;
+  box-shadow: 0 0 0 1.5px #55555c, 0 0 0 3.5px #c9c8ce, 0 0 0 4.5px #8d8c94;
+}
+.framed .device::before, .framed .device::after {
+  content: ""; position: absolute; width: 3px; background: #b9b8be; border-radius: 2px;
+}
+.framed .device::before { left: -7px; top: 171px; height: 31px; box-shadow: 0 56px 0 #b9b8be, 0 74px 0 #b9b8be, 0 126px 0 #b9b8be, 0 144px 0 #b9b8be; }
+.framed .device::after { right: -7px; top: 271px; height: 92px; }
+.framed .stage { border-radius: 58px; }
+.framed .chrome { display: block; position: absolute; inset: 0 0 auto; height: 60px; z-index: 20; pointer-events: none; }
+.framed .home-bar {
+  display: block; position: absolute; z-index: 20; left: 50%; bottom: 8.5px; width: 128px; height: 4.5px;
+  margin-left: -64px; border-radius: 3px; background: #000; transition: background .3s; pointer-events: none;
+}
+.framed .stage[data-scene="welcome"] .home-bar { background: #fff; transition-delay: .35s; }
+.clock { position: absolute; left: 18px; top: 24px; font: 600 15.5px/18px -apple-system, "SF Pro Text", system-ui, sans-serif; letter-spacing: -.2px; }
+.island { position: absolute; left: 123px; top: 17px; width: 116px; height: 33px; border-radius: 17px; background: #000; }
+.signals { position: absolute; right: 24px; top: 27px; width: 66px; height: 14px; }
+.signals .wifi { fill: none; stroke: #000; stroke-width: 1.9; stroke-linecap: round; }
+
+.ripple {
+  position: absolute; z-index: 15; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%;
+  background: rgba(150, 176, 238, .5); pointer-events: none; animation: ripple .62s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.ripple.light { background: rgba(225, 248, 255, .5); }
+@keyframes ripple { from { transform: scale(.12); } 45% { opacity: 1; } to { transform: scale(1); opacity: 0; } }
+
+.toast {
+  position: absolute; z-index: 18; left: 50%; bottom: 44px; max-width: 340px; padding: 12px 20px; border-radius: 22px;
+  background: var(--ink); color: #fff; font-size: 14.5px; font-weight: 500; line-height: 1.35; text-align: center; width: max-content;
+  transform: translate(-50%, 24px); opacity: 0; visibility: hidden; transition: .3s;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }

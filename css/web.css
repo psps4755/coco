@@ -1,0 +1,7 @@
+/* Only in the copy for others: no test mode on screen, and a note on where to open the app. */
+#preview, #try-test { display: none; }
+#welcome-restore { right: 0; }
+.welcome #welcome-note { bottom: 164px; padding: 0 30px; font-size: 13.5px; line-height: 19px; text-wrap: balance; word-break: keep-all; }
+.welcome:not(.advised) #welcome-note { display: none; }
+.welcome.advised h1 { bottom: 266px; }
+.welcome.advised > p:not(#welcome-note) { bottom: 235px; }
