@@ -1,6 +1,6 @@
 /* Wires data, screens and stage together. */
 (function (root) {
-  const { store, ui, layout, ticketBook, ticketScene, pass: passApi, tester: testerApi, card: cardApi, log: logApi, album: albumApi, backupPage, namePage, postcard, stage: stageApi } = root.Coco
+  const { store, ui, layout, ticketBook, ticketScene, pass: passApi, tester: testerApi, card: cardApi, log: logApi, album: albumApi, backupPage, exportPage, namePage, postcard, stage: stageApi } = root.Coco
   const { $ } = ui
   const CONFIRM_MS = 4000
   const REFRESH_MS = 30000
@@ -38,6 +38,8 @@
   const tester = testerApi.create({ getState: () => state, change: moveTo })
 
   const keeper = backupPage.create({ getState: current, album, storage: () => (isPreview ? null : storage()), isTest: () => isPreview, open: () => openPage('restore'), apply: takeOver })
+
+  const sender = exportPage.create({ getState: () => state, isTest: () => isPreview })
 
   const person = namePage.create({ getName: () => state?.name, hasTrip: () => Boolean(state), behind: () => (page ? PAGES[page] : scene()) })
 
@@ -117,6 +119,7 @@
     sync()
     const back = name === 'log' && OVER_LOG[page] // the log is still open underneath
     if (name === 'log' && !back) log.toToday()
+    sender.close()
     page = name
     cardDate = date
     cardCity = city
@@ -314,6 +317,7 @@
     on('to-recap', () => openPage('recap'))
     ;['recap-back', 'restore-back', 'restore-stop'].forEach((id) => on(id, () => openPage('log')))
     keeper.bind()
+    sender.bind()
     person.bind()
     on('rename', () => person.ask(rename))
     on('reset', reset)
@@ -323,6 +327,7 @@
       if (event.key !== 'Escape') return
       if (person.isOpen()) { person.close(); return }
       if (!state || scene() === 'welcome') return
+      if (sender.isOpen()) { sender.close(); return }
       if (keeper.isOpen()) { keeper.close(); return }
       if (tester.isOpen()) { $('test-close').click(); return }
       if (OVER_LOG[page]) openPage('log')

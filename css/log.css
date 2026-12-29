@@ -69,6 +69,8 @@
 .sheet p { margin: 14px 0 18px; font-size: 15.500px; line-height: 1.5; font-weight: 500; letter-spacing: -.3px; color: var(--muted); }
 .sheet .backup-last { margin: 2px 0 0; color: var(--ink); }
 
+.sheet .wide { width: 100%; }
+
 /* The name: near the top, so that the keyboard never covers it. */
 #name-sheet { bottom: auto; top: 96px; transform: translateY(-60px); opacity: 0; transition: opacity .2s, transform .3s, visibility 0s .3s; }
 #name-sheet.on { opacity: 1; transform: none; transition: opacity .2s, transform .6s var(--spring); }
