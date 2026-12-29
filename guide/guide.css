@@ -1,12 +1,44 @@
+/* Reads like a post in a photo app: a name on top, cards to swipe, dots, and words below. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
-body { background: #eef3f8; color: #0b1734; font-family: "Avenir Next", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
-main { max-width: 480px; margin: 0 auto; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
-ol { list-style: none; }
-img, video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
-li { margin-top: 10px; }
-nav { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(238, 243, 248, 0), #eef3f8 40%); }
-#start { display: block; max-width: 440px; margin: 0 auto; border-radius: 30px; background: #0a0a0b; color: #fff; font-size: 19px; font-weight: 700; line-height: 60px; text-align: center; text-decoration: none; }
-#start:active { transform: scale(.98); }
-#start:focus-visible { outline: 3px solid #e2570f; outline-offset: 3px; }
-@media (min-width: 520px) { main { padding-top: 24px; } img, video { border-radius: 28px; } li { margin-top: 20px; } }
+body { background: #fff; color: #0b1014; font-family: -apple-system, "Apple SD Gothic Neo", Roboto, "Noto Sans KR", sans-serif; -webkit-tap-highlight-color: transparent; }
+button { border: 0; background: none; color: inherit; cursor: pointer; }
+svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 3px solid #0095f6; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* On a short screen the card gets smaller, so the dots stay above the button. */
+.post { --room: calc((100vh - 182px) * .8); max-width: min(470px, max(280px, var(--room))); margin: 0 auto; padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+header { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 12px; }
+header img { border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #f08a24; }
+h1 { font-size: 14px; line-height: 18px; font-weight: 700; }
+h1 small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: #5b6570; }
+
+.album { position: relative; }
+#cards { display: flex; overflow-x: auto; overflow-y: hidden; list-style: none; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#cards::-webkit-scrollbar { display: none; }
+#cards:focus-visible { outline-offset: -3px; }
+#cards li { flex: 0 0 100%; aspect-ratio: 4 / 5; scroll-snap-align: start; scroll-snap-stop: always; background: #eef3f8; }
+#cards img, #cards video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.count { position: absolute; right: 12px; top: 12px; padding: 0 10px; border-radius: 13px; background: rgba(11, 16, 20, .7); color: #fff; font-size: 12px; line-height: 26px; pointer-events: none; transition: opacity .3s; }
+.count.quiet { opacity: 0; }
+.turn { position: absolute; top: 50%; width: 30px; height: 30px; margin-top: -15px; padding: 4px; border-radius: 50%; background: rgba(255, 255, 255, .88); box-shadow: 0 1px 6px rgba(0, 0, 0, .22); }
+.turn svg { width: 22px; height: 22px; }
+.back { left: 10px; }
+.next { right: 10px; }
+@supports (height: 100svh) { .post { --room: calc((100svh - 182px) * .8); } }
+@media (hover: none) { .turn { display: none; } }
+
+.tools { position: relative; height: 46px; }
+#dots { display: flex; justify-content: center; gap: 4px; padding-top: 14px; list-style: none; }
+#dots li { width: 6px; height: 6px; border-radius: 3px; background: #d3d8dd; transition: background .2s; }
+#dots li.on { background: #0095f6; }
+#share { position: absolute; right: 4px; top: 0; width: 44px; height: 44px; padding: 10px; }
+.words { padding: 0 14px; font-size: 14px; line-height: 20px; word-break: keep-all; }
+
+nav { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(255, 255, 255, 0), #fff 30%); }
+#start { display: block; max-width: 438px; margin: 0 auto; border-radius: 14px; background: #0a0a0b; color: #fff; font-size: 17px; font-weight: 700; line-height: 54px; text-align: center; text-decoration: none; }
+#start:active { opacity: .8; }
+.toast { position: fixed; z-index: 3; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 0 18px; border-radius: 20px; background: rgba(11, 16, 20, .88); color: #fff; font-size: 14px; line-height: 40px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.on { opacity: 1; }
+@media (min-width: 520px) { .post { margin-top: 20px; } .album { border-radius: 6px; overflow: hidden; } }
