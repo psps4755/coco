@@ -28,7 +28,7 @@
 
     function entry(ticket) {
       const info = pass.describe(getState(), ticket)
-      const key = JSON.stringify([info.met, info.ready, info.met && info.date, info.number, info.needs])
+      const key = JSON.stringify([info.passenger, info.met, info.ready, info.met && info.date, info.number, info.needs])
       const known = drawn.get(ticket.id)
       if (known && known.key === key) return known.node
       if (known) letGo([known.node])

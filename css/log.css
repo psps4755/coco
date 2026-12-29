@@ -68,3 +68,11 @@
 .sheet h3 { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -1px; }
 .sheet p { margin: 14px 0 18px; font-size: 15.500px; line-height: 1.5; font-weight: 500; letter-spacing: -.3px; color: var(--muted); }
 .sheet .backup-last { margin: 2px 0 0; color: var(--ink); }
+
+/* The name: near the top, so that the keyboard never covers it. */
+#name-sheet { bottom: auto; top: 96px; transform: translateY(-60px); opacity: 0; transition: opacity .2s, transform .3s, visibility 0s .3s; }
+#name-sheet.on { opacity: 1; transform: none; transition: opacity .2s, transform .6s var(--spring); }
+#name-form { display: flex; gap: 10px; }
+#name { flex: 1; min-width: 0; height: 54px; padding: 0 20px; border: 0; border-radius: 27px; background: #eef4fa; color: var(--ink); font: inherit; font-size: 18px; font-weight: 600; }
+#name::placeholder { color: #8a94a6; }
+#name-form .pill { flex: none; width: 96px; }

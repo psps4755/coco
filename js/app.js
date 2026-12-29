@@ -1,6 +1,6 @@
 /* Wires data, screens and stage together. */
 (function (root) {
-  const { store, ui, layout, ticketBook, ticketScene, pass: passApi, tester: testerApi, card: cardApi, log: logApi, album: albumApi, backupPage, postcard, stage: stageApi } = root.Coco
+  const { store, ui, layout, ticketBook, ticketScene, pass: passApi, tester: testerApi, card: cardApi, log: logApi, album: albumApi, backupPage, namePage, postcard, stage: stageApi } = root.Coco
   const { $ } = ui
   const CONFIRM_MS = 4000
   const REFRESH_MS = 30000
@@ -38,6 +38,8 @@
   const tester = testerApi.create({ getState: () => state, change: moveTo })
 
   const keeper = backupPage.create({ getState: current, album, storage: () => (isPreview ? null : storage()), isTest: () => isPreview, open: () => openPage('restore'), apply: takeOver })
+
+  const person = namePage.create({ getName: () => state?.name, hasTrip: () => Boolean(state), behind: () => (page ? PAGES[page] : scene()) })
 
   function fit() {
     view = layout.fit($('device'), stageEl, stageApi.BASE)
@@ -95,8 +97,10 @@
     const next = saved || store.rollover(state, realToday())
     if (JSON.stringify(next) === JSON.stringify(state)) return false
     const newDay = next.date !== state.date
+    const named = !state.name && next.name
     state = next
     render()
+    if (named) person.close() // answered in another tab
     return newDay
   }
 
@@ -179,14 +183,34 @@
     if (!await saving) ui.toast('사진을 저장할 공간이 없어요. 카드는 지금 공유해 주세요.')
   }
 
+  /* A trip another tab may have started already. */
+  function started() {
+    const target = isPreview ? null : storage()
+    return target ? store.load(target, realToday()) : null
+  }
+
+  function go(first) {
+    state = first
+    setTimeout(() => { show('home'); commit(state) }, 130)
+  }
+
   function begin(event, preview) {
     if (scene() !== 'welcome' || state) return
     tap(event)
     if (preview) usePreview()
-    const target = storage()
-    const saved = !preview && target ? store.load(target, realToday()) : null // another tab may have started already
-    state = saved || store.create(realToday())
-    setTimeout(() => { show('home'); commit(state) }, 130)
+    if (preview || started()) go(started() || store.create(realToday()))
+    else person.ask((name) => go(started() || store.create(realToday(), name)))
+  }
+
+  /* Trips from before names existed are asked once. */
+  function askName(news = '') {
+    if (!state || state.name || isPreview) { if (news) ui.toast(news); return }
+    person.ask((name) => { rename(name); if (news) ui.toast(news) })
+  }
+
+  function rename(name) {
+    commit(store.setName(state, name))
+    ui.toast(`${state.name}님, 반가워요!`)
   }
 
   /* The trip as it is now; before the start, one that another tab may have begun. */
@@ -199,8 +223,9 @@
   }
 
   /* Continue with the records of a backup. They are stored first, so if that fails nothing has changed. Resolves to true if it worked. */
-  async function takeOver({ state: next, photos }) {
+  async function takeOver({ state: restored, photos }) {
     const target = storage()
+    const next = restored.name ? restored : store.setName(restored, state?.name) // made before names existed
     const save = () => Boolean(target) && store.save(target, next)
     if (!isPreview && !save() && !album.giveWay(save)) { ui.toast('이 폰에 저장하지 못해서 기록을 바꾸지 않았어요.'); return false }
     state = next
@@ -208,7 +233,7 @@
     const missing = await album.restore(photos)
     goHome()
     render()
-    ui.toast(missing ? `기록을 불러왔어요. 사진 ${missing}장은 저장할 공간이 없었어요.` : `${store.dayNumber(state)}일차부터 이어서 해요`)
+    askName(missing ? `기록을 불러왔어요. 사진 ${missing}장은 저장할 공간이 없었어요.` : `${store.dayNumber(state)}일차부터 이어서 해요`)
     return true
   }
 
@@ -227,7 +252,7 @@
   function leaveTest() {
     if (!testOnly) { location.replace(plainAddress()); return }
     album.clear()
-    commit(store.create(realToday()))
+    commit(store.create(realToday(), state.name))
     goHome()
   }
 
@@ -289,11 +314,15 @@
     on('to-recap', () => openPage('recap'))
     ;['recap-back', 'restore-back', 'restore-stop'].forEach((id) => on(id, () => openPage('log')))
     keeper.bind()
+    person.bind()
+    on('rename', () => person.ask(rename))
     on('reset', reset)
     document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', goHome))
     document.querySelectorAll('[data-claim]').forEach((b) => b.addEventListener('click', claim))
     window.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !state || scene() === 'welcome') return
+      if (event.key !== 'Escape') return
+      if (person.isOpen()) { person.close(); return }
+      if (!state || scene() === 'welcome') return
       if (keeper.isOpen()) { keeper.close(); return }
       if (tester.isOpen()) { $('test-close').click(); return }
       if (OVER_LOG[page]) openPage('log')
@@ -317,6 +346,7 @@
     const first = state ? 'home' : 'welcome'
     show(first)
     stage.start(first)
+    askName()
   }
 
   start().catch((error) => {

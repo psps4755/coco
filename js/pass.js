@@ -144,7 +144,7 @@
   }
 
   function facts(ctx, info, colors) {
-    ;[['탑승객', '나와 코코'], ['좌석', '10A'], ['날짜', info.date], ['게이트', '10']].forEach(([name, value], i) => {
+    ;[['탑승객', info.passenger], ['좌석', '10A'], ['날짜', info.date], ['게이트', '10']].forEach(([name, value], i) => {
       const [x, y] = [[42, 145], [100, 145], [42, 184], [100, 184]][i]
       text(ctx, name, x, y, { size: 10.5, weight: 500, color: colors.muted })
       text(ctx, value, x, y + 15.5, { size: 13.5, color: colors.ink, fit: 53 })
@@ -192,7 +192,7 @@
     const won = state.tickets[ticket.id]
     const [, month, day] = (won || state.date).split('-').map(Number)
     return {
-      ticket, met: Boolean(won), ready: store.canClaim(state, ticket.id), secret: store.isSecret(state, ticket), date: `${month}월 ${day}일`,
+      ticket, passenger: state.name || '나와 코코', met: Boolean(won), ready: store.canClaim(state, ticket.id), secret: store.isSecret(state, ticket), date: `${month}월 ${day}일`,
       number: won ? store.dayNumber(state, won) : store.expectedDay(state, ticket.id), needs: store.progress(state, ticket.id),
     }
   }

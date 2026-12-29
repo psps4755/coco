@@ -3,6 +3,7 @@
   const { store } = root.Coco
   const $ = (id) => document.getElementById(id)
   const WEEK = 7
+  const MORE = ['한', '두', '세', '네', '다섯', '여섯'] // items still missing for a good day
   const SQUIGGLES = {
     photo: 'M3 23C6 14 10 5 14 5c6 0 3 17 9 17S29 5 34 5s3 17 9 17S49 5 54 5s3 17 9 17S68 5 73 5c4 0 2 14 5 14S81 8 84 4',
     tickets: 'M3 10c1-6 4-6 9-6 8 0 7 3 8 9 1 7 3 7 9 7 7 0 7-3 8-9 1-7 3-7 9-7s7 3 8 9 3 7 9 7 7-3 8-8c1-6 4-6 8-6s5 2 5 6',
@@ -99,8 +100,9 @@
   }
 
   let bubbleTimer = 0
-  function setMood(text) {
+  function setMood(text, name) {
     clearTimeout(bubbleTimer)
+    $('mood-name').textContent = name ? `${name}님~` : ''
     $('bubble').classList.remove('swap')
     if ($('mood').textContent === text) return
     if (!$('mood').textContent) { $('mood').textContent = text; return }
@@ -116,7 +118,7 @@
     const count = day.checks.length
     if (store.claimable(state)) return '티켓 나왔다!'
     if (!count) return '같이 채우자!'
-    if (count < store.PASS_COUNT) return `${store.PASS_COUNT - count}개만 더!`
+    if (count < store.PASS_COUNT) return `${MORE[store.PASS_COUNT - count - 1]} 개만 더!`
     if (count < store.ITEMS.length) return '오늘 달성!'
     return day.photo ? '완벽한 하루!' : '사진 찍자!'
   }
@@ -150,7 +152,7 @@
       roll($('card-count'), first.now)
       $('card-label').textContent = goal.hidden ? '히든 티켓을 찾았어요!' : `${goal.name} First Ticket`
       $('card-unit').textContent = `/ ${first.label}`
-      $('week-label').textContent = second ? `${second.name} ${second.now} / ${second.goal}회` : '어떤 코코가 기다릴까요?'
+      $('week-label').textContent = second ? `${second.name} ${second.now} / ${second.goal}${second.unit}` : '어떤 코코가 기다릴까요?'
     } else {
       renderDone(state)
     }
@@ -162,12 +164,13 @@
     const day = store.today(state)
     $('day').textContent = `${store.dayNumber(state)}일차`
     $('score').textContent = `${day.checks.length}/${store.ITEMS.length}`
-    $('points').textContent = `오늘 ${store.score(day)}점`
+    const streak = store.streak(state)
+    $('points').textContent = `오늘 ${store.score(day)}점${streak > 1 ? `, ${streak}일 연속 달성 중` : ''}`
     renderCard(state)
     renderWeek(state)
     renderTiles(state)
     renderSea(state)
-    setMood(moodLine(state))
+    setMood(moodLine(state), state.name)
   }
 
   function ripple(x, y, light) {

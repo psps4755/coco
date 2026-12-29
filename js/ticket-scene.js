@@ -54,6 +54,7 @@
       const won = pass.element(info, { pixels: PIXELS, stamped: false })
       const mark = { canvas: pass.mark(ticket.city, PIXELS) }
       ;[[waiting, 'waiting'], [won, 'won'], [mark, 'mark']].forEach(([layer, name]) => layer.canvas.classList.add(name))
+      $('board').textContent = `${ticket.coco} 만나러 가기`
       $('pass').setAttribute('aria-label', `${ticket.name} 티켓, ${info.number}일차에 달성`)
       paint.release($('pass').querySelectorAll('canvas'))
       $('pass').replaceChildren()

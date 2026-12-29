@@ -9,6 +9,8 @@
   const VERSION = 1
   const PASS_COUNT = 7
   const PHOTO_BONUS = 20
+  const WEEK = 7
+  const NAME_MAX = 10
   const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
   const EMPTY_DAY = Object.freeze({ checks: [], photo: false })
 
@@ -40,7 +42,14 @@
     return Math.round((b - a) / 86400000)
   }
 
-  const create = (date) => ({ version: VERSION, start: date, date, days: {}, tickets: {} })
+  /* One short line without control characters. */
+  const cleanName = (raw) => (typeof raw === 'string'
+    ? [...raw.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, NAME_MAX).join('').trim() : '')
+  /* As typed by a person: "하늘님" means 하늘, because the app adds the 님 itself. 해님 stays 해님. */
+  const typedName = (raw) => cleanName(cleanName(raw).replace(/(..)\s*님$/u, '$1'))
+  const named = (raw) => (cleanName(raw) ? { name: cleanName(raw) } : {})
+  const create = (date, name) => ({ version: VERSION, start: date, date, days: {}, tickets: {}, ...named(name) })
+  const setName = (state, name) => (cleanName(name) ? { ...state, ...named(name) } : state)
   const rollover = (state, date) => (state.date === date ? state : { ...state, date })
   const dayOf = (state, key) => state.days[key] || EMPTY_DAY
   const today = (state) => dayOf(state, state.date)
@@ -71,10 +80,13 @@
 
   const streak = (state, good = isPass) =>
     runEnding(state, good(today(state)) ? state.date : shiftDate(state.date, -1), good)
-  /* Counted from the last day of each run, so a long run is walked only once. */
-  const bestStreak = (state, good = isPass) => Object.keys(state.days)
+  /* The lengths of all runs. Counted from the last day of each, so a long run is walked only once. */
+  const runs = (state, good) => Object.keys(state.days)
     .filter((key) => !good(dayOf(state, shiftDate(key, 1))))
-    .reduce((best, key) => Math.max(best, runEnding(state, key, good)), 0)
+    .map((key) => runEnding(state, key, good))
+  const bestStreak = (state, good = isPass) => runs(state, good).reduce((best, length) => Math.max(best, length), 0)
+  /* Full weeks in a row, from every run together. */
+  const weeksInRow = (state) => runs(state, isPass).reduce((sum, length) => sum + Math.floor(length / WEEK), 0)
   /* A run that was once long enough stays done. */
   const run = (good) => (state, need) => (bestStreak(state, good) >= need.goal ? need.goal : streak(state, good))
   const countDays = (state, fn) => Object.values(state.days).filter(fn).length
@@ -82,6 +94,7 @@
   const MEASURES = {
     streak: run(isPass),
     perfectRun: run(isPerfect),
+    weeks: weeksInRow,
     photos: (state) => countDays(state, (d) => d.photo),
     total: (state, need) => countDays(state, (d) => d.checks.includes(need.item)),
     passes: (state) => countDays(state, isPass),
@@ -90,13 +103,15 @@
   const LABELS = {
     streak: (n) => `${n.goal}일 연속 달성`,
     perfectRun: (n) => `${n.goal}일 연속 퍼펙트`,
+    weeks: (n) => `7일 연속 ${n.goal}번`,
     photos: (n) => `사진 올린 날 ${n.goal}일`,
     total: (n) => `${itemById(n.item).name} ${n.goal}회`,
     passes: (n) => `${n.goal}일 달성`,
     perfects: (n) => `퍼펙트 데이 ${n.goal}회`,
   }
 
-  const NAMES = { streak: '연속 달성', perfectRun: '연속 퍼펙트', photos: '사진 올린 날', passes: '달성한 날', perfects: '퍼펙트 데이' }
+  const NAMES = { streak: '연속 달성', perfectRun: '연속 퍼펙트', weeks: '7일 연속', photos: '사진 올린 날', passes: '달성한 날', perfects: '퍼펙트 데이' }
+  const UNITS = { weeks: '번', total: '회', perfects: '회' } // days for the rest
 
   const progress = (state, ticketId) =>
     ticketById(ticketId).needs.map((need) => ({
@@ -104,6 +119,7 @@
       item: need.item,
       name: need.item ? itemById(need.item).name : NAMES[need.type],
       label: LABELS[need.type](need),
+      unit: UNITS[need.type] || '일',
       goal: need.goal,
       now: Math.min(need.goal, MEASURES[need.type](state, need)),
     }))
@@ -127,11 +143,17 @@
     photos: (day) => day.photo, total: (day, need) => day.checks.includes(need.item),
   }
 
+  /* The days from now until a need can be met, today included if it still can count. */
+  function daysLeft(state, need) {
+    const day = today(state)
+    const missing = need.goal - need.now
+    if (need.type === 'weeks') return missing ? missing * WEEK - (streak(state) % WEEK) - (isPass(day) ? 0 : 1) : 0
+    return Math.max(0, missing - (COUNTED[need.type](day, need) ? 0 : 1))
+  }
+
   /* The earliest day number on which every need of a ticket can be met. */
   function expectedDay(state, ticketId) {
-    const day = today(state)
-    const waits = progress(state, ticketId).map((need) =>
-      Math.max(0, need.goal - need.now - (COUNTED[need.type](day, need) ? 0 : 1)))
+    const waits = progress(state, ticketId).map((need) => daysLeft(state, need))
     return dayNumber(state) + Math.max(...waits)
   }
 
@@ -172,7 +194,7 @@
     if (!isObject(raw) || raw.version !== VERSION || !isDate(raw.start) || !isDate(raw.date) || !isObject(raw.days)) return null
     const days = Object.entries(raw.days).filter(([k]) => isDate(k)).map(([k, d]) => [k, cleanDay(d)])
     const tickets = Object.entries(isObject(raw.tickets) ? raw.tickets : {}).filter(([id, d]) => ticketById(id) && isDate(d))
-    return { version: VERSION, start: raw.start, date: raw.date, days: Object.fromEntries(days), tickets: Object.fromEntries(tickets) }
+    return { version: VERSION, start: raw.start, date: raw.date, days: Object.fromEntries(days), tickets: Object.fromEntries(tickets), ...named(raw.name) }
   }
 
   function load(storage, date) {
@@ -195,7 +217,7 @@
   }
 
   return {
-    STORAGE_KEY, PASS_COUNT, PHOTO_BONUS, ITEMS, TICKETS, toKey, shiftDate, create, rollover, dayOf, today,
+    STORAGE_KEY, PASS_COUNT, PHOTO_BONUS, ITEMS, TICKETS, NAME_MAX, toKey, shiftDate, create, cleanName, typedName, setName, rollover, dayOf, today,
     dayNumber, toggle, setPhoto, isPass, isPerfect, score, streak, bestStreak, progress, canClaim, claim,
     ticketById, goalTicket, claimable, isSecret, fillPhotos, expectedDay, LAST_DAY, fillToday, goToDay, validate, load, save,
   }

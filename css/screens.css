@@ -28,11 +28,13 @@
 [data-scene="home"] .open-tester { opacity: 1; transition: opacity .3s .8s; }
 
 .bubble {
-  position: absolute; right: 18px; bottom: calc(648px - var(--drop, 0px)); height: 46px; padding: 0 19px; border-radius: 23px; background: #d8eefe;
+  position: absolute; right: 18px; bottom: calc(648px - var(--drop, 0px)); padding: 0 19px; border-radius: 23px; background: #d8eefe;
   font-size: 17.5px; line-height: 46px; font-weight: 600; letter-spacing: -.4px; white-space: nowrap;
-  transform: scale(.3); transform-origin: 26px 66px; opacity: 0; transition: opacity .12s, transform .16s;
+  transform: scale(.3); transform-origin: 26px calc(100% + 20px); opacity: 0; transition: opacity .12s, transform .16s;
 }
-.bubble svg { position: absolute; left: 18px; top: 44px; width: 22px; height: 19px; fill: #d8eefe; }
+.bubble small { display: block; margin: 10px 0 -11px; font-size: 14.5px; line-height: 20px; }
+.bubble small:empty { display: none; }
+.bubble svg { position: absolute; left: 18px; top: calc(100% - 2px); width: 22px; height: 19px; fill: #d8eefe; }
 [data-scene="home"] .bubble { opacity: 1; transform: none; transition: opacity .14s .95s, transform .6s .95s var(--pop); }
 [data-scene="home"] .bubble.swap { opacity: 0; transform: scale(.4); transition: .1s; }
 
